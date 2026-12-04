@@ -1,0 +1,26 @@
+{
+  "name": "dicehugo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @dicehugo/engine && npm run build -w @dicehugo/protocol && npm run build -w @dicehugo/web && npm run build -w @dicehugo/server",
+    "start": "npm run build && node apps/server/dist/index.js",
+    "dev:server": "node apps/server/dist/index.js",
+    "dev:web": "npm run watch -w @dicehugo/web",
+    "simulate": "npm run build && node apps/server/scripts/simulate.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.2",
+    "typescript": "^5.9.3"
+  }
+}

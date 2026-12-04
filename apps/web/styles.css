@@ -1,0 +1,1284 @@
+:root {
+  --bg0: #04141c;
+  --bg1: #0a2833;
+  --bg2: #10394a;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #eaf6fb;
+  --muted: #9fbfcc;
+  --sand: #f6e7c9;
+  --sand-deep: #e2c79b;
+  --ink: #10303a;
+  --coral: #ff6b57;
+  --mint: #5fe3c0;
+  --gold: #ffd166;
+  --sky: #7fd1ff;
+  --radius: 14px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+@font-face {
+  font-family: "DiceNumeral";
+  src: url("/assets/fonts/titan-one.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #17505f 0%, transparent 60%),
+    radial-gradient(900px 500px at 90% 110%, #0d4a5c 0%, transparent 55%),
+    linear-gradient(160deg, var(--bg0), var(--bg1) 50%, var(--bg2));
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 16px;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--surface-strong);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: linear-gradient(160deg, var(--coral), #e8503c);
+  border-color: transparent;
+  color: #2a0d07;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(255, 107, 87, 0.3);
+}
+
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(160deg, #ff8069, var(--coral));
+}
+
+button.ghost {
+  background: transparent;
+}
+
+button.picked {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 2px rgba(95, 227, 192, 0.35) inset;
+}
+
+input.text {
+  font: inherit;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+input.text:focus {
+  outline: 2px solid rgba(127, 209, 255, 0.5);
+  outline-offset: 1px;
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 16px 20px;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ------------------------------------------------ ホーム */
+
+.home {
+  display: grid;
+  place-items: center;
+}
+
+.hero {
+  width: min(560px, 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 32px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 16px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(120deg, var(--sand), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.field-row .text {
+  flex: 1;
+}
+
+.field-row .code {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  max-width: 140px;
+}
+
+/* ------------------------------------------------ ロビー */
+
+.lobby {
+  display: grid;
+  place-items: center;
+}
+
+.panel {
+  width: min(460px, 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 14px;
+}
+
+.label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.code-badge {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.seats li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.seats li.me {
+  border-color: rgba(127, 209, 255, 0.5);
+}
+
+.seat-tag {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lobby-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ------------------------------------------------ 卓レイアウト */
+
+.table {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--sand);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.chip.warn {
+  color: var(--gold);
+  border-color: rgba(255, 209, 102, 0.5);
+}
+
+.small-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* ------------------------------------------------ 相手プレイヤー一覧 */
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.player {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.player.active {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px rgba(255, 107, 87, 0.4) inset, 0 8px 20px rgba(255, 107, 87, 0.18);
+}
+
+.player.me .pname {
+  color: var(--sky);
+}
+
+.pname {
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.badge.done {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--mint);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.pmeta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mini-hand {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+}
+
+.mini-card {
+  width: 15px;
+  height: 21px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 6px),
+    linear-gradient(160deg, #1d5064, #0b2833);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.mini-card + .mini-card {
+  margin-left: -7px;
+}
+
+.mini-card:last-child {
+  border-color: rgba(127, 209, 255, 0.6);
+}
+
+/* ------------------------------------------------ 場札パネル（場札・挑戦演出・山札） */
+
+.board {
+  display: grid;
+  grid-template-rows: minmax(220px, 1fr) auto auto;
+  align-content: stretch;
+  justify-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.field-slot {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.field {
+  width: min(820px, 100%);
+  height: 100%;
+  min-height: 224px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(220px 140px at 45% 0%, rgba(127, 209, 255, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 28px;
+  position: relative;
+}
+
+.field.turnover {
+  border-color: rgba(95, 227, 192, 0.5);
+  background:
+    radial-gradient(240px 140px at 45% 0%, rgba(95, 227, 192, 0.22), transparent 72%),
+    linear-gradient(180deg, rgba(95, 227, 192, 0.1), rgba(255, 255, 255, 0.02));
+}
+
+.table-center {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.field-spot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition:
+    transform 0.26s cubic-bezier(0.2, 0.85, 0.3, 1),
+    opacity 0.26s ease;
+}
+
+.field-spot.pushed {
+  transform: translateX(-6px) scale(0.93);
+  opacity: 0.9;
+}
+
+.field-spot.knocked {
+  animation: field-knocked 0.48s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes field-knocked {
+  0% {
+    transform: translateX(-6px) scale(0.93);
+    opacity: 0.9;
+  }
+  35% {
+    transform: translateX(-34px) rotate(-14deg) scale(0.86);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(-82px) translateY(18px) rotate(-28deg) scale(0.68);
+    opacity: 0;
+  }
+}
+
+.spot-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.field-empty-box {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 20px 28px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.field-empty {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.field-info {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-width: 72px;
+}
+
+.field-value {
+  font-family: "DiceNumeral", "Hiragino Sans", system-ui, sans-serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--sand);
+}
+
+.field-value.pending-val {
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+.field-owner {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.vs-arrow {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.36);
+  user-select: none;
+  animation: arrow-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes arrow-pulse {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(-4px);
+    opacity: 0.8;
+  }
+}
+
+/* 挑戦スポット（場札の隣に並ぶプレイ・ダイス演出） */
+.challenge-spot {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(6, 26, 36, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  animation: challenge-enter 0.2s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.challenge-spot.is-pending {
+  cursor: default;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.challenge-spot.is-pending.mine {
+  border-color: rgba(255, 107, 87, 0.7);
+  background: rgba(255, 107, 87, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 107, 87, 0.25) inset, 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.challenge-spot.is-win {
+  border-color: rgba(95, 227, 192, 0.75);
+  background: rgba(95, 227, 192, 0.12);
+  box-shadow: 0 0 0 1px rgba(95, 227, 192, 0.35) inset, 0 14px 32px rgba(95, 227, 192, 0.2);
+}
+
+.challenge-spot.is-lose {
+  border-color: rgba(255, 107, 87, 0.55);
+  background: rgba(255, 107, 87, 0.08);
+}
+
+@keyframes challenge-enter {
+  from {
+    transform: translateY(14px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.challenge-cards.ready {
+  animation: clash-bob 0.9s ease-in-out infinite;
+}
+
+.challenge-cards.wins {
+  animation: challenge-win 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.challenge-cards.lead-settle {
+  animation: challenge-settle 0.38s ease-out forwards;
+}
+
+.challenge-cards.loses {
+  animation: challenge-lose 0.5s ease-out forwards;
+}
+
+@keyframes clash-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes challenge-win {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+  40% {
+    transform: translateX(-52px) scale(1.08);
+  }
+  100% {
+    transform: translateX(-18px) scale(1.05);
+  }
+}
+
+@keyframes challenge-settle {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes challenge-lose {
+  0% {
+    transform: translateX(0) rotate(0);
+  }
+  35% {
+    transform: translateX(-28px) rotate(-6deg) scale(0.96);
+  }
+  100% {
+    transform: translateX(18px) translateY(12px) rotate(10deg) scale(0.88);
+    opacity: 0.32;
+    filter: grayscale(0.75);
+  }
+}
+
+.challenge-dice {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.dice-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dice-formula {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tray-die {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 2px;
+  border: none;
+  background: none;
+  animation: die-bob 1.5s ease-in-out infinite;
+}
+
+.tray-die:disabled {
+  animation: none;
+  opacity: 0.72;
+}
+
+.tray-die:hover:not(:disabled) {
+  animation: none;
+  transform: scale(1.08);
+}
+
+.tray-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+@keyframes die-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* 場札のカード束と出目バッジ */
+.field-cards {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card.field-card {
+  width: 98px;
+  height: 132px;
+  border-radius: 10px;
+  cursor: default;
+  pointer-events: none;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36);
+}
+
+.card.field-card + .card.field-card {
+  margin-left: -34px;
+}
+
+.field-pips {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  z-index: 4;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2a1d02;
+  font-family: "DiceNumeral", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 26px;
+  text-align: center;
+  border: 2px solid rgba(6, 24, 14, 0.4);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+  animation: pip-pop 0.28s ease-out;
+}
+
+@keyframes pip-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.turnover-tag {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: var(--mint);
+  border: 1px solid rgba(95, 227, 192, 0.4);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* 山札 */
+.deck-zone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-left: 8px;
+}
+
+.deck-stack {
+  position: relative;
+  width: 64px;
+  height: 88px;
+}
+
+.deck-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 8px),
+    linear-gradient(160deg, #1d5064, #0b2833);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.deck-back:nth-child(2) {
+  transform: translate(3px, -3px) rotate(1.5deg);
+}
+
+.deck-back:nth-child(3) {
+  transform: translate(-3px, -6px) rotate(-1.5deg);
+}
+
+.deck-stack.drawing {
+  animation: deck-shake 0.45s ease-in-out;
+}
+
+@keyframes deck-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+  60% {
+    transform: translateY(2px) rotate(2deg);
+  }
+}
+
+.deck-count {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.draw-flyer {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 8px),
+    linear-gradient(160deg, #1d5064, #0b2833);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  animation: draw-fly 0.58s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  z-index: 8;
+}
+
+@keyframes draw-fly {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-340px, 280px) scale(0.6) rotate(-14deg);
+    opacity: 0;
+  }
+}
+
+/* ダイスコンポーネント */
+.die {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.die-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.die-shape polygon {
+  fill: var(--die-color);
+  fill-opacity: 0.26;
+  stroke: var(--die-color);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.die-shape .die-inner {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-opacity: 0.45;
+}
+
+.die-face {
+  position: relative;
+  font-family: "DiceNumeral", "Hiragino Sans", system-ui, sans-serif;
+  font-size: calc(var(--die-size, 74px) * 0.4);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--sand);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.die.rolling {
+  animation: die-tumble 0.14s linear infinite;
+}
+
+.die:not(.rolling) {
+  animation: die-pop 0.24s ease-out;
+}
+
+@keyframes die-tumble {
+  0% {
+    transform: rotate(-6deg) translateY(0);
+  }
+  30% {
+    transform: rotate(7deg) translateY(-8px);
+  }
+  60% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  100% {
+    transform: rotate(5deg) translateY(-4px);
+  }
+}
+
+@keyframes die-pop {
+  0% {
+    transform: scale(1.18);
+  }
+  60% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 状態テキストとログ */
+.board .status {
+  font-size: 15px;
+  color: var(--text);
+  text-align: center;
+  padding: 2px 0;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 8px 14px;
+  width: min(560px, 100%);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 12px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+  min-height: 58px;
+}
+
+.log li:first-child {
+  color: var(--text);
+}
+
+/* ------------------------------------------------ 手札とカード */
+
+.handarea {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.hand {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  width: 108px;
+  height: 150px;
+  border-radius: 12px;
+  padding: 6px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.card:hover:not(:disabled),
+.card.picked,
+.card:focus-visible {
+  z-index: 3;
+}
+
+.card:hover:not(:disabled) {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.36);
+}
+
+.card.has-art:hover:not(:disabled) {
+  transform: translateY(-4px);
+}
+
+.card .face {
+  font-family: "DiceNumeral", "Hiragino Sans", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.card .sub {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.72;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.card.tone-number {
+  background: linear-gradient(170deg, #fffaf0, var(--sand-deep));
+  color: var(--ink);
+}
+
+.card.tone-dice {
+  background: linear-gradient(170deg, #eaf7ff, #a9d5ef);
+  color: #10384a;
+}
+
+.card.tone-joker {
+  background: linear-gradient(170deg, #f0e6ff, #c3aeee);
+  color: #2c1a4d;
+}
+
+.card.tone-mutation {
+  background: linear-gradient(170deg, #ffe7de, #f7a894);
+  color: #5a1f13;
+}
+
+.card.picked {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+  transform: translateY(-8px);
+}
+
+.card.has-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 7px 6px 6px;
+  overflow: hidden;
+  background-size: 100% 100%;
+  background-position: center center;
+}
+
+.card.has-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.12) 22%,
+    rgba(255, 255, 255, 0) 40%
+  );
+  pointer-events: none;
+}
+
+.card.has-art .face,
+.card.has-art .sub {
+  display: none;
+}
+
+.card .mutation-effect {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 3px;
+  border-radius: 7px;
+  background: rgba(4, 28, 14, 0.78);
+  color: #eafaf1;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.card .mutation-effect b {
+  font-family: "DiceNumeral", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.die-icon polygon {
+  fill: var(--die-color);
+  stroke: rgba(4, 20, 12, 0.55);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.card .dice-stack {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.card .dice-stack .die-icon {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.card .dice-badge {
+  display: block;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--die-color);
+  color: #ffffff;
+  font-family: "DiceNumeral", system-ui, sans-serif;
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.card .dice-plus {
+  display: block;
+  margin-top: 1px;
+  font-family: "DiceNumeral", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+
+.card.dealing {
+  animation: deal-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes deal-in {
+  from {
+    transform: translateY(-150px) scale(0.6) rotate(-10deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------ オーバーレイ・ダイアログ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 12, 17, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+.dialog {
+  width: min(460px, 100%);
+  background: linear-gradient(180deg, #10323f, #0a2430);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 14px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--sand);
+}
+
+.dialog p {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.dialog.rules ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.targets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scores {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.scores th,
+.scores td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scores th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.ranking {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.ranking li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: rgba(255, 107, 87, 0.95);
+  color: #2a0d07;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+
+@media (max-width: 720px) {
+  .logo {
+    font-size: 26px;
+  }
+  .field {
+    padding: 14px 16px;
+    justify-content: center;
+  }
+  .card {
+    width: 72px;
+    height: 102px;
+  }
+  .card.field-card {
+    width: 78px;
+    height: 106px;
+  }
+  .field-value {
+    font-size: 40px;
+  }
+}
