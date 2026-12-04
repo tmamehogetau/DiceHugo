@@ -345,6 +345,20 @@ export function App() {
     send({ t: "hello", name: nickname, ...(code ? { code } : {}) });
   };
 
+  /** 部屋から出てホームに戻る。セッションも捨てる。 */
+  const leaveRoom = (): void => {
+    send({ t: "leave" });
+    localStorage.removeItem("dh.session");
+    setSession(null);
+    setLobby(null);
+    setLiveView(null);
+    setShown(null);
+    setBatches([]);
+    setPresentation(null);
+    setSelected([]);
+    setJoinCode("");
+  };
+
   const mySeat = session?.seat ?? -1;
   const players = view?.players ?? [];
   const nameOf = (seat: number): string =>
@@ -473,6 +487,9 @@ export function App() {
         <p class="small">
           無料プランで動かしているため、画面を開いていない状態が15分続くと部屋が消えます。開いている間は5分おきに起こしています。
         </p>
+        <div class="dialog-actions">
+          <button class="ghost" onClick=${leaveRoom}>退出する</button>
+        </div>
       </div>
       ${errorToast}
     </div>`;
@@ -667,6 +684,7 @@ export function App() {
           ${muted ? "音 OFF" : "音 ON"}
         </button>
         <button class="ghost small-btn" onClick=${() => setRulesOpen(true)}>ルール</button>
+        <button class="ghost small-btn" onClick=${leaveRoom}>退出</button>
       </div>
     </header>
 
@@ -898,11 +916,12 @@ export function App() {
             <p class="small">
               ${view.winnerSeats.map((seat) => nameOf(seat)).join("・")} の勝ちです。
             </p>
-            ${mySeat === lobby.hostSeat
-              ? html`<div class="dialog-actions">
-                  <button class="primary" onClick=${() => send({ t: "start" })}>もう一度</button>
-                </div>`
-              : null}
+            <div class="dialog-actions">
+              <button class="ghost" onClick=${leaveRoom}>部屋を出る</button>
+              ${mySeat === lobby.hostSeat
+                ? html`<button class="primary" onClick=${() => send({ t: "start" })}>もう一度</button>`
+                : null}
+            </div>
           </div>
         </div>`
       : null}
@@ -971,6 +990,7 @@ function describeEvent(entry: LogEntry, nameOf: (seat: number) => string): strin
       return "ゲーム終了";
   }
 }
+
 
 
 
