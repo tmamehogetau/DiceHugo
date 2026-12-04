@@ -49,6 +49,33 @@ npm start
 
 効果音は WebAudio で合成しています（音声ファイルなし）。右上の「音 ON / OFF」で切り替えられ、設定はブラウザに保存されます。
 
+## Render で公開する
+
+リポジトリ直下の `render.yaml` を使うと、同じ構成で 1 サービスだけ作れます（New > Blueprint）。手動で作る場合の値は次のとおりです。
+
+| 項目 | 値 |
+| --- | --- |
+| Service Type | Web Service（Node） |
+| Branch | `main` |
+| Root Directory | 空 |
+| Build Command | `npm ci && npm run build` |
+| Start Command | `node apps/server/dist/index.js` |
+| Health Check Path | `/api/health` |
+| 環境変数 | `NODE_VERSION=24` |
+| Instance | 1 台固定（増やすと WebSocket が分かれて部屋が見えなくなる） |
+
+`npm start` はビルドをやり直すので Render では使わず、ビルドと起動を分けています。`NODE_ENV=production` を入れるとビルド用の devDependencies が入らず壊れるので設定しません。
+
+### スリープ対策
+
+Free プランは 15 分アクセスがないと停止し、メモリ上の部屋＝進行中の対戦が消えます。対策として次を入れています。
+
+- 画面が見えている間は 5 分おきに `GET /api/keepalive` を叩く（無料枠を無駄にしない）
+- タブが見えていない間は送らない。誰も見ていないときに無料枠を消費しない方針
+- サーバー側は `/api/keepalive` を `no-store` で返し、キャッシュされて実際には叩かれない事態を防ぐ
+
+そのため、タブを閉じたまま15分経つと部屋は消えます。消えた場合、参加者は `room_not_found` を受けて席を捨て、ホームに戻る作りです。ホスト側の再起動やデプロイでも同じです。
+
 ## 構成
 
 ```

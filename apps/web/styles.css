@@ -1282,3 +1282,27 @@ input.text:focus {
     font-size: 40px;
   }
 }
+
+/* ラウンド結果の得点ダイス: 順に振って確定していく */
+.scores tr.waiting td {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.scores tr.scored td {
+  animation: score-row-in 0.28s ease-out;
+}
+
+.score-wait {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+@keyframes score-row-in {
+  from {
+    background: rgba(255, 209, 102, 0.16);
+  }
+  to {
+    background: transparent;
+  }
+}

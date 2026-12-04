@@ -100,7 +100,10 @@ export function App() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [presentation, setPresentation] = useState<Presentation | null>(null);
   const [muted, setMutedState] = useState(() => isMuted());
-  const [scoreRolling, setScoreRolling] = useState(false);
+  /** 得点ダイスを確定し終えた行数。1位から順に増える。 */
+  const [scoredRows, setScoredRows] = useState(0);
+  /** いま振っている行の添字。振っていないときは -1。 */
+  const [scoringRow, setScoringRow] = useState(-1);
   const [dealing, setDealing] = useState(false);
   const dealtRoundRef = useRef(-1);
   const lastSeqRef = useRef(-1);
@@ -299,19 +302,37 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [view?.round]);
 
-  // ラウンド結果の得点ダイス
+  // ラウンド結果の得点ダイス。1位から順に1つずつ振る。
   useEffect(() => {
     if (view?.phase !== "roundEnd") {
-      setScoreRolling(false);
+      setScoredRows(0);
+      setScoringRow(-1);
       return;
     }
-    setScoreRolling(true);
-    playRattle(0.5);
-    const timer = window.setTimeout(() => {
-      setScoreRolling(false);
-      playScore();
-    }, 900);
-    return () => window.clearTimeout(timer);
+    const last = view.rounds[view.rounds.length - 1];
+    if (!last) return;
+
+    const total = last.players.length;
+    let index = 0;
+    setScoredRows(0);
+    setScoringRow(0);
+    playRattle(0.45);
+
+    const timer = window.setInterval(() => {
+      playClack();
+      index += 1;
+      setScoredRows(index);
+      if (index >= total) {
+        window.clearInterval(timer);
+        setScoringRow(-1);
+        playScore();
+        return;
+      }
+      setScoringRow(index);
+      playRattle(0.45);
+    }, 560);
+
+    return () => window.clearInterval(timer);
   }, [view?.phase, view?.round]);
 
   const send = (message: ClientMessage): void => {
@@ -449,6 +470,9 @@ export function App() {
             ? html`<button class="primary" onClick=${() => send({ t: "start" })}>はじめる</button>`
             : html`<span class="small">部屋主の開始を待っています</span>`}
         </div>
+        <p class="small">
+          無料プランで動かしているため、画面を開いていない状態が15分続くと部屋が消えます。開いている間は5分おきに起こしています。
+        </p>
       </div>
       ${errorToast}
     </div>`;
@@ -468,6 +492,9 @@ export function App() {
   const awaitingMe = view.awaiting?.seat === mySeat;
   const mutationPendingMe = view.pendingMutations.includes(mySeat);
   const lastRound = view.rounds.length > 0 ? view.rounds[view.rounds.length - 1] : null;
+  const scoreRows = lastRound
+    ? lastRound.players.slice().sort((a, b) => (a.rank || 9) - (b.rank || 9))
+    : [];
   const recent = view.lastEvents.slice(-6).reverse();
 
   const toggleCard = (id: string): void => {
@@ -817,22 +844,31 @@ export function App() {
                 <tr><th>順位</th><th>プレイヤー</th><th>ダイス</th><th>得点</th></tr>
               </thead>
               <tbody>
-                ${lastRound.players
-                  .slice()
-                  .sort((a, b) => (a.rank || 9) - (b.rank || 9))
-                  .map(
-                    (row) => html`<tr>
-                      <td>${row.rank > 0 ? `${row.rank}位` : "—"}</td>
-                      <td>${nameOf(row.seat)}</td>
-                      <td>${(() => {
-                        if (row.rank <= 0) return "—";
-                        const faces = rankDieFaces(row.rank, lastRound.round);
-                        if (faces === null || faces === "fixed") return "固定1点";
-                        return html`<${Die} faces=${faces} pips=${row.roll ?? 1} rolling=${scoreRolling} size=${36} />`;
-                      })()}</td>
-                      <td>${row.points}</td>
-                    </tr>`,
-                  )}
+                ${scoreRows.map((row, index) => {
+                  const revealed = index < scoredRows;
+                  const rolling = index === scoringRow;
+                  const faces = row.rank > 0 ? rankDieFaces(row.rank, lastRound.round) : null;
+                  return html`<tr class=${revealed ? "scored" : "waiting"}>
+                    <td>${row.rank > 0 ? `${row.rank}位` : "—"}</td>
+                    <td>${nameOf(row.seat)}</td>
+                    <td>
+                      ${(() => {
+                        if (row.rank <= 0) return revealed ? "—" : html`<span class="score-wait">…</span>`;
+                        if (faces === null || faces === "fixed") {
+                          return revealed ? "固定1点" : html`<span class="score-wait">…</span>`;
+                        }
+                        return html`<${Die}
+                          faces=${faces}
+                          pips=${row.roll ?? 1}
+                          rolling=${rolling}
+                          label=${revealed ? undefined : "?"}
+                          size=${38}
+                        />`;
+                      })()}
+                    </td>
+                    <td>${revealed ? row.points : ""}</td>
+                  </tr>`;
+                })}
               </tbody>
             </table>
             <div class="dialog-actions">
@@ -935,3 +971,6 @@ function describeEvent(entry: LogEntry, nameOf: (seat: number) => string): strin
       return "ゲーム終了";
   }
 }
+
+
+

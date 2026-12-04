@@ -1,0 +1,19 @@
+# Render の Blueprint。New > Blueprint でこのリポジトリを指定すると同じ構成で作れる。
+# 画面・エンジン・プロトコルをビルドし、サーバーが apps/web/dist を配信する 1 サービス構成。
+# 部屋の状態はサーバーのメモリ上にあるので、インスタンスは 1 台固定（スケールさせない）。
+services:
+  - type: web
+    name: dicehugo
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    # npm start はビルドをやり直すので使わない。ビルドと起動を分ける。
+    buildCommand: npm ci && npm run build
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # ビルドに typescript を使うので 22 以上が要る。既定値は時期で変わるため固定する。
+      - key: NODE_VERSION
+        value: "24"
