@@ -44,7 +44,7 @@ function gameWith(hands: Card[][], seed = 7): GameState {
     player.hand = (hands[seat] ?? []).map((card) => ({ ...card }));
   });
   state.field = null;
-  state.passesSincePlay = 0;
+  state.idleSincePlay = 0;
   state.turnSeat = 0;
   state.leaderSeat = 0;
   state.log = [];
@@ -158,8 +158,9 @@ test("数字系突然変異: 13は単体、3は3と併用できる", () => {
 
 test("敗退すると出したカードを捨てて枚数分引く", () => {
   const state = gameWith([
-    [byId("n5-1"), byId("n9-1"), byId("n9-1")],
+    [byId("n5-1"), byId("n9-1"), byId("n11-1")],
     [byId("n4-1"), byId("n4-2"), byId("n6-1")],
+    [byId("n3-1"), byId("n3-2"), byId("n6-2")],
   ]);
   let s = applyAction(state, { type: "play", seat: 0, cardIds: ["n5-1"] });
   assert.equal(s.field?.value, 5);
@@ -178,6 +179,7 @@ test("ターンオーバー中は小さい数字が制圧になり、8以上は�
   const state = gameWith([
     [byId("n5-1"), byId("n10-1")],
     [byId("n6-1"), byId("n4-1"), byId("n4-2")],
+    [byId("n3-1"), byId("n3-2")],
   ]);
   state.field = { value: 8, ownerSeat: 0, turnover: true, cards: [], dice: [] };
   state.turnSeat = 1;
@@ -204,6 +206,70 @@ test("全員がパスすると場が流れて最後に出した人が親にな�
   assert.equal(s.field, null);
   assert.equal(s.turnSeat, 0);
   assert.equal(s.log.at(-1)?.type, "flow");
+});
+
+test("誰も場札を超えられずに一周したら場が流れる", () => {
+  const state = gameWith([
+    [byId("n7-1"), byId("n9-1"), byId("n11-1")],
+    [byId("n3-1"), byId("n3-2"), byId("n6-1")],
+    [byId("n4-1"), byId("n4-2"), byId("n6-2")],
+  ]);
+
+  // 0 が 7 で制圧
+  let s = applyAction(state, { type: "play", seat: 0, cardIds: ["n7-1"] });
+  assert.equal(s.field?.value, 7);
+
+  // 1 は 3 で敗退。まだ他の全員ぶんが残っているので場は 7 のまま
+  s = applyAction(s, { type: "play", seat: 1, cardIds: ["n3-1"] });
+  assert.equal(s.field?.value, 7);
+
+  // 2 も 4 で敗退。他の全員が更新できなかったので、場が流れて 0 が親に戻る
+  s = applyAction(s, { type: "play", seat: 2, cardIds: ["n4-1"] });
+  assert.equal(s.field, null);
+  assert.equal(s.turnSeat, 0);
+  assert.equal(s.log.at(-1)?.type, "flow");
+});
+
+test("他の全員が更新しきるまでは場が流れない", () => {
+  const state = gameWith([
+    [byId("n5-1"), byId("n9-1")],
+    [byId("n4-1"), byId("n4-2")],
+    [byId("n3-1"), byId("n3-2")],
+    [byId("n6-1"), byId("n6-2")],
+  ]);
+
+  let s = applyAction(state, { type: "play", seat: 0, cardIds: ["n5-1"] });
+  s = applyAction(s, { type: "pass", seat: 1 });
+  s = applyAction(s, { type: "pass", seat: 2 });
+  // 4人なので、まだ 1 人ぶん残っている
+  assert.equal(s.field?.value, 5);
+  assert.equal(s.turnSeat, 3);
+
+  s = applyAction(s, { type: "pass", seat: 3 });
+  assert.equal(s.field, null);
+  assert.equal(s.turnSeat, 0);
+});
+
+test("親が上がったあとは、残った全員が更新しないと場が流れない", () => {
+  const state = gameWith([
+    [byId("n9-1")],
+    [byId("n4-1"), byId("n4-2")],
+    [byId("n3-1"), byId("n3-2")],
+  ]);
+
+  // 0 が最後の1枚で 9 を制圧して上がる
+  let s = applyAction(state, { type: "play", seat: 0, cardIds: ["n9-1"] });
+  assert.equal(s.players[0]?.rank, 1);
+  assert.equal(s.field?.value, 9);
+  assert.equal(s.turnSeat, 1);
+
+  s = applyAction(s, { type: "play", seat: 1, cardIds: ["n4-1"] });
+  assert.equal(s.field?.value, 9);
+
+  // 親はもう手札にいないので、残り全員（2人）が失敗して初めて流れる
+  s = applyAction(s, { type: "play", seat: 2, cardIds: ["n3-1"] });
+  assert.equal(s.field, null);
+  assert.equal(s.turnSeat, 1);
 });
 
 test("場札がないときにパスはできない", () => {
@@ -389,4 +455,3 @@ test("ランダムに3ラウンド遊んでも破綻しない", () => {
     }
   }
 });
-

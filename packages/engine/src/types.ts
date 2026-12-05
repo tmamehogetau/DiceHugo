@@ -77,8 +77,8 @@ export interface GameState {
   field: FieldState | null;
   /** ダイスを振るのを待っている出し方。 */
   pendingRoll: PendingRoll | null;
-  /** 直近の場札以降に続いたパスの数。 */
-  passesSincePlay: number;
+  /** 直近の場札以降、場札を更新しなかった手番の数（パスも敗退も数える）。 */
+  idleSincePlay: number;
   deck: Card[];
   discard: Card[];
   mutationDeck: Card[];

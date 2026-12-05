@@ -47,7 +47,7 @@ export function createGame(options: CreateGameOptions): GameState {
     leaderSeat: 0,
     field: null,
     pendingRoll: null,
-    passesSincePlay: 0,
+    idleSincePlay: 0,
     deck: [],
     discard: [],
     mutationDeck: [],
@@ -101,7 +101,7 @@ function startRound(s: GameState, round: number): void {
   s.mutationDeck = shuffleInPlace(buildMutationDeck(), s);
   s.field = null;
   s.pendingRoll = null;
-  s.passesSincePlay = 0;
+  s.idleSincePlay = 0;
   s.awaiting = null;
   s.pendingMutations = [];
 
@@ -229,7 +229,7 @@ function resolvePlayed(s: GameState, player: PlayerState, cards: Card[], strengt
   if (strength.jokerOnly) {
     s.discard.push(...cards);
     drawCards(s, player, cards.length);
-    s.passesSincePlay = 0;
+    noteFieldIdle(s, seat);
     s.log.push({
       type: "play",
       seat,
@@ -240,6 +240,7 @@ function resolvePlayed(s: GameState, player: PlayerState, cards: Card[], strengt
       turnover: s.field?.turnover ?? false,
     });
     finishIfEmpty(s, player);
+    if (flowIfIdle(s, seat)) return;
     advanceTurn(s);
     return;
   }
@@ -256,7 +257,7 @@ function resolvePlayed(s: GameState, player: PlayerState, cards: Card[], strengt
     if (previous) s.discard.push(...previous.cards);
     const turnover = (previous?.turnover ?? false) || strength.value === 8;
     s.field = { value: strength.value, ownerSeat: seat, turnover, cards, dice: strength.dice };
-    s.passesSincePlay = 0;
+    s.idleSincePlay = 0;
     s.log.push({
       type: "play",
       seat,
@@ -270,7 +271,7 @@ function resolvePlayed(s: GameState, player: PlayerState, cards: Card[], strengt
   } else {
     s.discard.push(...cards);
     drawCards(s, player, cards.length);
-    s.passesSincePlay = 0;
+    noteFieldIdle(s, seat);
     s.log.push({
       type: "play",
       seat,
@@ -284,6 +285,7 @@ function resolvePlayed(s: GameState, player: PlayerState, cards: Card[], strengt
 
   finishIfEmpty(s, player);
   if (s.awaiting) return;
+  if (!conquer && flowIfIdle(s, seat)) return;
   advanceTurn(s);
 }
 
@@ -295,24 +297,37 @@ function passTurn(s: GameState, seat: number): void {
   if (!s.field) throw new GameError("cannotPassOnLead", "場札がないときは必ずカードを出します");
 
   s.log.push({ type: "pass", seat });
-  s.passesSincePlay += 1;
+  noteFieldIdle(s, seat);
+  if (flowIfIdle(s, seat)) return;
+  s.turnSeat = nextActiveSeat(s, seat);
+}
 
-  const ownerSeat = s.field.ownerSeat;
-  const owner = playerBySeat(s, ownerSeat);
+/**
+ * 場札を更新しなかった手番を数える。場札を出した本人の手番は数えない
+ * （場が流れるのは「他の全員が場札を更新しなかったとき」なので、本人は対象外）。
+ */
+function noteFieldIdle(s: GameState, seat: number): void {
+  if (!s.field) return;
+  if (s.field.ownerSeat === seat) return;
+  s.idleSincePlay += 1;
+}
+
+/** 他の全員が場札を更新しなかったら場を流す。流したら true。 */
+function flowIfIdle(s: GameState, seat: number): boolean {
+  const field = s.field;
+  if (!field) return false;
+  const owner = playerBySeat(s, field.ownerSeat);
   const ownerActive = owner.hand.length > 0;
   const activeCount = s.players.filter((p) => p.hand.length > 0).length;
   const needed = ownerActive ? activeCount - 1 : activeCount;
+  if (s.idleSincePlay < needed) return false;
 
-  if (s.passesSincePlay >= needed) {
-    s.discard.push(...s.field.cards);
-    s.field = null;
-    s.passesSincePlay = 0;
-    s.turnSeat = ownerActive ? ownerSeat : nextActiveSeat(s, seat);
-    s.log.push({ type: "flow", leaderSeat: s.turnSeat });
-    return;
-  }
-
-  s.turnSeat = nextActiveSeat(s, seat);
+  s.discard.push(...field.cards);
+  s.field = null;
+  s.idleSincePlay = 0;
+  s.turnSeat = ownerActive ? field.ownerSeat : nextActiveSeat(s, seat);
+  s.log.push({ type: "flow", leaderSeat: s.turnSeat });
+  return true;
 }
 
 function advanceTurn(s: GameState): void {
